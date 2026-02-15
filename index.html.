@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Farah - Heart Challenge</title>
+
+<style>
+body{
+margin:0;
+overflow:hidden;
+background: radial-gradient(circle at center,#1a0026,#000);
+font-family: Arial, sans-serif;
+color:white;
+text-align:center;
+}
+
+/* خلفية نجوم متحركة */
+body::before{
+content:"";
+position:absolute;
+width:200%;
+height:200%;
+background: url("https://www.transparenttextures.com/patterns/stardust.png");
+animation: moveStars 60s linear infinite;
+opacity:0.4;
+}
+
+@keyframes moveStars{
+from{transform:translate(0,0);}
+to{transform:translate(-500px,-500px);}
+}
+
+h1{
+position:absolute;
+top:20px;
+width:100%;
+font-size:40px;
+color:#ff66cc;
+text-shadow:0 0 20px #ff00ff;
+}
+
+#score{
+position:absolute;
+top:80px;
+width:100%;
+font-size:22px;
+}
+
+.heart{
+position:absolute;
+font-size:30px;
+cursor:pointer;
+animation: fall linear forwards;
+transition: transform 0.2s;
+}
+
+.heart:hover{
+transform: scale(1.2);
+}
+
+@keyframes fall{
+to{
+transform:translateY(110vh);
+}
+}
+
+.flash{
+animation: flashEffect 0.3s;
+}
+
+@keyframes flashEffect{
+0%{filter:brightness(3);}
+100%{filter:brightness(1);}
+}
+
+.shake{
+animation: shake 0.3s;
+}
+
+@keyframes shake{
+0%,100%{transform:translateX(0);}
+25%{transform:translateX(-6px);}
+75%{transform:translateX(6px);}
+}
+
+#winScreen{
+position:absolute;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:black;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+font-size:30px;
+display:none;
+animation: fadeIn 2s forwards;
+}
+
+@keyframes fadeIn{
+from{opacity:0;}
+to{opacity:1;}
+}
+
+.winName{
+font-size:55px;
+color:#ff66cc;
+text-shadow:0 0 25px #ff00ff;
+animation: glow 2s infinite alternate;
+}
+
+@keyframes glow{
+from{text-shadow:0 0 15px #ff00ff;}
+to{text-shadow:0 0 40px #ff66cc;}
+}
+
+.explosion{
+position:absolute;
+font-size:25px;
+animation: explode 1s forwards;
+}
+
+@keyframes explode{
+0%{opacity:1;transform:scale(1);}
+100%{opacity:0;transform:scale(3);}
+}
+</style>
+</head>
+
+<body>
+
+<h1>💖 فرح 💖</h1>
+<div id="score">النقاط: 0</div>
+
+<div id="winScreen">
+<div class="winName">✨ فرح ✨</div>
+<p style="font-size:22px; margin-top:20px; color:#fff; text-shadow:0 0 15px #ff66cc;">
+لقد فزتِ بالقلب الذي يعشقكِ إلى الأبد ❤️
+</p>
+</div>
+
+<audio id="popSound">
+<source src="https://www.soundjay.com/buttons/sounds/button-16.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+let score = 0;
+let winScore = 100;
+let scoreDisplay = document.getElementById("score");
+let popSound = document.getElementById("popSound");
+
+function createHeart(){
+let heart = document.createElement("div");
+heart.classList.add("heart");
+heart.innerHTML = "❤️";
+
+heart.style.left = Math.random()*100 + "vw";
+heart.style.top = "-50px";
+heart.style.animationDuration = (3 + Math.random()*3) + "s";
+
+heart.onclick = function(){
+score += 10;
+scoreDisplay.innerText = "النقاط: " + score;
+
+document.body.classList.add("flash");
+document.body.classList.add("shake");
+
+popSound.currentTime = 0;
+popSound.play();
+
+setTimeout(()=>{
+document.body.classList.remove("flash");
+document.body.classList.remove("shake");
+},300);
+
+/* انفجار قلوب */
+for(let i=0;i<5;i++){
+let boom = document.createElement("div");
+boom.classList.add("explosion");
+boom.innerHTML="💖";
+boom.style.left = heart.style.left;
+boom.style.top = heart.style.top;
+document.body.appendChild(boom);
+setTimeout(()=>boom.remove(),1000);
+}
+
+heart.remove();
+
+if(score >= winScore){
+winGame();
+}
+};
+
+document.body.appendChild(heart);
+
+setTimeout(()=>heart.remove(),6000);
+}
+
+function winGame(){
+document.getElementById("winScreen").style.display="flex";
+}
+
+setInterval(createHeart,800);
+</script>
+
+</body>
+</html>
